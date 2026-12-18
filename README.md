@@ -18,6 +18,10 @@ lake build RequestProject.TT.Rigidity
 lake env lean scripts/CheckTTRigidity.lean
 ```
 
+For the independent Challenge, Solution and verification commands, see the
+[truth-table Palomar package](palomar/tt/README.md). Both of its configuration
+files live under `palomar/tt/`, separate from the root Turing-cone package.
+
 ## Pairwise rigidity of principal Turing cones
 
 Palomar registered [version 2 of PALOMAR-2026-11-09-000019](https://palomar-registry.org/entry?id=PALOMAR-2026-11-09-000019&version=2)

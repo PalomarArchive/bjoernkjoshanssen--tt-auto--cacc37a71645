@@ -1,0 +1,6 @@
+{
+  "challenge_module": "TTChallenge",
+  "solution_module": "TTSolution",
+  "theorem_names": ["TT.rigidity"],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}

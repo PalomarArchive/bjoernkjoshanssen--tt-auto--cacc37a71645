@@ -21,3 +21,11 @@ roots = ["Challenge"]
 [[lean_lib]]
 name = "Solution"
 roots = ["Solution"]
+
+[[lean_lib]]
+name = "TTChallenge"
+roots = ["TTChallenge"]
+
+[[lean_lib]]
+name = "TTSolution"
+roots = ["TTSolution"]

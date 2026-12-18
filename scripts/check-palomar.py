@@ -72,7 +72,7 @@ def main() -> None:
             errors.append(f'{rel}: invalid UTF-8'); continue
         if path.name != 'lakefile.lean' and first_token(text) != 'module':
             errors.append(f'{rel}: missing module header before documentation/declarations')
-        if rel == Path('Challenge.lean'):
+        if rel in {Path('Challenge.lean'), Path('TTChallenge.lean')}:
             if lines > 1000 or len(data) > 100 * 1024:
                 errors.append('Challenge exceeds the 1000-line / 100-KiB hard limit')
             if lines > 300 or len(data) > 32 * 1024:
@@ -82,19 +82,28 @@ def main() -> None:
                 for module in item.split('--')[0].split():
                     if not (module == 'Mathlib' or module.startswith('Mathlib.')):
                         errors.append(f'Challenge import is not Mathlib-only: {module}')
-            print(f'Challenge: {lines} lines, {len(data)} bytes')
+            print(f'{rel}: {lines} lines, {len(data)} bytes')
     if size > 500 * 1024 * 1024: errors.append('Tracked repository exceeds 500 MiB')
     configs = [p for p in ('lakefile.toml', 'lakefile.lean') if (ROOT / p).is_file()]
     if len(configs) != 1: errors.append('Expected exactly one Lake configuration')
-    config = json.loads((ROOT / 'comparator.json').read_text())
-    required = {'challenge_module', 'solution_module', 'theorem_names', 'permitted_axioms'}
-    if not required <= config.keys(): errors.append('Missing required Comparator fields')
-    if set(config) - required - {'definition_names', 'enable_nanoda'}:
-        errors.append('Unsupported Comparator fields')
-    if config.get('challenge_module') != 'Challenge' or config.get('solution_module') != 'Solution':
-        errors.append('Unexpected Challenge/Solution modules')
-    if config.get('theorem_names') != THEOREMS: errors.append('Unexpected advertised theorems')
-    if set(config.get('permitted_axioms', [])) != ALLOWED: errors.append('Unexpected permitted axioms')
+    for config_path, prefix, targets in (
+        ('comparator.json', '', THEOREMS),
+        ('palomar/tt/comparator.json', 'TT', ['TT.rigidity']),
+    ):
+        config = json.loads((ROOT / config_path).read_text())
+        required = {'challenge_module', 'solution_module', 'theorem_names', 'permitted_axioms'}
+        if not required <= config.keys():
+            errors.append(f'{config_path}: missing required Comparator fields')
+        if set(config) - required - {'definition_names', 'enable_nanoda'}:
+            errors.append(f'{config_path}: unsupported Comparator fields')
+        for kind in ('Challenge', 'Solution'):
+            module = prefix + kind
+            if config.get(kind.lower() + '_module') != module or not (ROOT / (module + '.lean')).is_file():
+                errors.append(f'{config_path}: expected module {module}')
+        if config.get('theorem_names') != targets:
+            errors.append(f'{config_path}: unexpected advertised theorems')
+        if set(config.get('permitted_axioms', [])) != ALLOWED:
+            errors.append(f'{config_path}: unexpected permitted axioms')
     manifest = json.loads((ROOT / 'lake-manifest.json').read_text())
     for package in manifest['packages']:
         if package.get('type') != 'git': errors.append(f"Non-Git dependency needs manual audit: {package['name']}"); continue

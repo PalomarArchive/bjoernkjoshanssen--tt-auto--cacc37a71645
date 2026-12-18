@@ -1,0 +1,34 @@
+name: Truth-table rigidity Palomar preflight
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/tt-palomar.yml'
+      - 'palomar/tt/**'
+      - 'TTChallenge.lean'
+      - 'TTSolution.lean'
+      - 'RequestProject/TT/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tt-palomar-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preflight:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@caa497978142027688f3644be6a876fc0a797180
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.event.pull_request.head.sha || github.sha }}
+      pipeline_commit: caa497978142027688f3644be6a876fc0a797180
+      request_id: ttrigidity01
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: >-
+        {"comparator_config_path":"palomar/tt/comparator.json",
+         "formalization_metadata_path":"palomar/tt/formalization.yaml",
+         "authorization_relationship":"I am a responsible author or maintainer"}

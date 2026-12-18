@@ -6,10 +6,14 @@ import sys
 
 ALLOWED = {'propext', 'Classical.choice', 'Quot.sound'}
 TARGET = 'OAI.TuringRigidity.ConeMain.no_nontrivial_cone_iso'
-if len(sys.argv) < 2:
-    raise SystemExit('Usage: check-axioms.py REPORT [REPORT ...]')
+reports = sys.argv[1:]
+if reports[:1] == ['--tt']:
+    TARGET = 'TT.rigidity'
+    reports = reports[1:]
+if not reports:
+    raise SystemExit('Usage: check-axioms.py [--tt] REPORT [REPORT ...]')
 seen = set()
-for filename in sys.argv[1:]:
+for filename in reports:
     text = Path(filename).read_text(encoding='utf-8')
     matches = re.findall(r"'([^']+)' depends on axioms:\s*\[([^\]]*)\]", text, re.S)
     if not matches:
