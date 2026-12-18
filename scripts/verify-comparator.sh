@@ -2,6 +2,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+case "${1:-}" in
+  "") source_config=comparator.json ;;
+  --tt) source_config=palomar/tt/comparator.json ;;
+  *) echo "Usage: $0 [--tt]" >&2; exit 2 ;;
+esac
+
 # Mirrors Palomar's documented toolchain-bundled Comparator invocation.
 # No verifier binary or proof is taken from the submitted repository.
 for command in bwrap lake lean python3; do
@@ -13,7 +19,7 @@ for tool in lake leanexport leanchecker nanoda_bin con-ron; do
 done
 config=$(mktemp "${TMPDIR:-/tmp}/tt-auto-comparator.XXXXXX.json")
 trap 'rm -f "$config"' EXIT
-python3 - comparator.json "$config" "$prefix" <<'PY'
+python3 - "$source_config" "$config" "$prefix" <<'PY'
 import json
 from pathlib import Path
 import sys

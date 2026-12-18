@@ -5,7 +5,6 @@ Requires PyYAML and jsonschema. The schema is fetched as data, checked against
 its Git blob hash, and cached below .lake; no downloaded code is executed.
 """
 from __future__ import annotations
-import base64
 import hashlib
 import json
 from pathlib import Path
@@ -36,19 +35,21 @@ def schema_data() -> dict:
         data = cache.read_bytes()
     else:
         request = urllib.request.Request(
-            'https://api.github.com/repos/mathlib-initiative/formalization.yaml/git/blobs/' + SCHEMA_BLOB,
+            'https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/'
+            '99c678e569c7c4c0772db297c5ddd5e4c9b6322e/schema/v0.4.schema.json',
             headers={'User-Agent': 'tt-auto-metadata-validator'})
         with urllib.request.urlopen(request, timeout=30) as response:
-            blob = json.load(response)
-        data = base64.b64decode(blob['content'])
+            data = response.read()
     if git_hash(data) != SCHEMA_BLOB: raise ValueError('Metadata schema hash mismatch')
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_bytes(data)
     return json.loads(data)
 
 
-def main() -> None:
-    text = (ROOT / 'formalization.yaml').read_text(encoding='utf-8')
+def validate(directory: Path, targets: list[str], model: str) -> None:
+    metadata = directory / 'formalization.yaml'
+    config_path = directory / 'comparator.json'
+    text = metadata.read_text(encoding='utf-8')
     meta = yaml.safe_load(text)
     errors = [f"{'.'.join(map(str, error.path))}: {error.message}"
               for error in Draft7Validator(schema_data()).iter_errors(meta)]
@@ -84,24 +85,26 @@ def main() -> None:
     for key in ('sorry_count', 'sorry_in_definitions'):
         if status.get(key) != 0: errors.append(f'status.{key} is not zero for these completed proofs')
     results = status.get('main_results', [])
-    if [r.get('declaration') for r in results] != THEOREMS:
-        errors.append('Metadata main results differ from the selected pairwise-rigidity targets')
-    comparator = json.loads((ROOT / 'comparator.json').read_text())
-    if comparator.get('theorem_names') != THEOREMS:
+    if [r.get('declaration') for r in results] != targets:
+        errors.append('Metadata main results differ from the selected targets')
+    comparator = json.loads(config_path.read_text())
+    if comparator.get('theorem_names') != targets:
         errors.append('Comparator targets differ from metadata main results')
     for result in results:
         if result.get('sorry_count') != 0 or set(result.get('axioms', [])) != AXIOMS:
             errors.append(f"Unexpected proof status for {result.get('declaration')}")
-        if result.get('comparator_config') != 'comparator.json':
+        if result.get('comparator_config') != config_path.relative_to(ROOT).as_posix():
             errors.append('Unexpected per-result Comparator configuration')
     methods = meta.get('automation', {}).get('methods', [])
-    if not any('ChatGPT 6 Pro' in method.get('models', []) for method in methods):
-        errors.append('Missing requested ChatGPT 6 Pro attribution')
+    if not any(model in method.get('models', []) for method in methods):
+        errors.append(f'Missing {model} attribution in {metadata.name}')
     if not meta.get('review', {}).get('notes'): errors.append('Missing review limitations')
     if errors:
         print('\n'.join('ERROR: ' + x for x in errors), file=sys.stderr)
         raise SystemExit(1)
-    print('formalization.yaml passes the pinned upstream v0.4 schema and submission preflight.')
-    print('License: exact upstream Apache-2.0 text. Compared theorems: ' + ', '.join(THEOREMS))
+    print(f'{metadata.relative_to(ROOT)} passes the pinned upstream v0.4 schema and submission preflight.')
+    print('License: exact upstream Apache-2.0 text. Compared theorems: ' + ', '.join(targets))
 
-if __name__ == '__main__': main()
+if __name__ == '__main__':
+    validate(ROOT, THEOREMS, 'ChatGPT 6 Pro')
+    validate(ROOT / 'palomar/tt', ['TT.rigidity'], 'ChatGPT (Codex)')

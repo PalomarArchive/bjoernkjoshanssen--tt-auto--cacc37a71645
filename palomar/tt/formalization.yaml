@@ -1,0 +1,145 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/99c678e569c7c4c0772db297c5ddd5e4c9b6322e/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "Rigidity of the truth-table degrees"
+  description: >-
+    Every order automorphism of the truth-table degrees of subsets of the
+    natural numbers fixes every degree. The proof first constructs a Borel
+    representative for an arbitrary automorphism. Selecting columns of a
+    generic array gives countably many Borel candidates. Comparing a generic
+    sequence with a translate then gives a Borel test for correct candidates.
+    The existing Borel rigidity theorem finishes the proof. The order alone
+    is used, with no jump operation, fixed-cone assumption or regularity
+    hypothesis on the automorphism.
+  authors: ["Bjørn Kjos-Hanssen"]
+  responsible_maintainers: ["Bjørn Kjos-Hanssen"]
+  license: "Apache-2.0"
+
+repository:
+  role: "substantive-development"
+
+classification:
+  arxiv: ["math.LO"]
+  msc2020: ["03D30", "03E15", "03B35"]
+
+sources:
+  - title: "Rigidity of the truth-table degrees"
+    type: "original-proof"
+    relationship: "other"
+    id: "https://github.com/bjoernkjoshanssen/tt-auto/pull/6"
+    location: "TT_RIGIDITY.md and RequestProject/TT/Rigidity.lean"
+    note: >-
+      The argument removing the regularity assumption was developed in a
+      human-directed conversation with ChatGPT and formalized in this
+      repository. The origin designation identifies that development.
+      Historical priority has not been independently assessed.
+  - title: "Baire measurable functions and automorphisms of the truth-table degrees"
+    authors: ["Bjørn Kjos-Hanssen"]
+    type: "paper"
+    relationship: "background"
+    id: "https://arxiv.org/abs/2610.16059"
+    location: "Sections 2 and 4"
+    note: >-
+      Supplies the background definition of truth-table reducibility and
+      the rigidity implication under a regularity assumption. The Lean
+      proof uses the existing theorem TT.eq_refl_of_inducedByBorel.
+  - title: "Automorphisms of the truth-table degrees are fixed on some cone"
+    authors: ["Bernard A. Anderson"]
+    type: "paper"
+    relationship: "background"
+    id: "https://arxiv.org/abs/0805.0005"
+    location: "Theorems 4.1 and 4.3"
+    note: >-
+      The alternating joins and meets are motivated by the coding method
+      of Mytilinaios and Slaman recalled there. Anderson's fixed-cone theorem
+      motivated an intermediate argument. The final proof obtains the
+      candidate family directly by selecting columns.
+  - title: "OpenAI DegreeRigidity library"
+    authors: ["OpenAI"]
+    type: "other"
+    relationship: "background"
+    id: "https://github.com/openai/math/tree/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Computability/DegreeRigidity"
+    location: "Model.lean and Computability/OracleCode.lean"
+    note: >-
+      The solution reuses the oracle programming formalism. TTChallenge
+      states its program syntax and evaluation rules explicitly. See
+      NOTICE and OAI/PORTING.md for provenance and local port details.
+    license: "Apache-2.0"
+
+related_formalizations:
+  - id: "https://github.com/bjoernkjoshanssen/tt-auto/tree/3190d8d1a78e709297423d1343f68395127be5de/RequestProject/TT"
+    relationship: "builds-on"
+    note: "Earlier Lean formalization of the truth-table degrees and Borel rigidity in this repository."
+  - id: "https://github.com/openai/math/tree/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Computability/DegreeRigidity"
+    relationship: "builds-on"
+    note: "Upstream source for the inherited computability definitions."
+
+status:
+  scope: >-
+    The single target is TT.rigidity for the pure partial order of all
+    truth-table degrees. Oracles are Boolean sequences. Reducibility is
+    witnessed by one oracle program computing a total binary output for
+    every oracle and input. Degrees identify mutually reducible oracles.
+    The placeholder counts cover the proved theorem and its transitive
+    dependencies. They exclude the deliberate TTChallenge statement hole
+    and the independent Turing-cone package at the root.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "TT.rigidity"
+      file: "RequestProject/TT/Rigidity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/tt/comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["ChatGPT (Codex)"]
+      framework: "ChatGPT with Lean and GitHub integration"
+      tool_setup: >-
+        Iterative proof development, Lean builds, transitive axiom inspection,
+        kernel replay, and preparation of the independent Comparator statement.
+      prompting_notes: >-
+        Bjørn Kjos-Hanssen proposed investigating truth-table rigidity
+        through coding, asked for a Lean proof, and directed the integration.
+        ChatGPT developed the category argument, the masked-column proof
+        and the Lean implementation in that conversation.
+    - method: "manual"
+      tool_setup: "Mathematical direction, prior results and repository maintenance by Bjørn Kjos-Hanssen."
+  notes: >-
+    The repository retains the earlier Aristotle (Harmonic) attribution
+    for prior work. OpenAI's library and Mathlib are credited separately.
+    The earlier Turing-cone development has its own authorship and automation record.
+
+fidelity:
+  divergences: >-
+    The selected result removes the regularity assumption of the background
+    theorem. Both the Challenge and the solution use the total oracle program
+    characterization of truth-table reducibility. The proof uses reversible
+    2-adic translations. The separate Turing-cone Comparator targets are
+    outside the scope of this package.
+
+review:
+  status: "self-assessed; independent review pending"
+  notes: >-
+    The public theorem type and transitive axiom dependencies were checked
+    in Lean. The final unconditional proof and the interpretation of the
+    independent statement still merit expert review. No claim of peer
+    review or independent verification of historical priority is made.
+
+alignment:
+  namespace: "TT"
+  statements:
+    - source: "Every order automorphism of the truth-table degrees is the identity."
+      lean: "TT.rigidity"
+      module: "RequestProject.TT.Rigidity"
+      status: "proved"
+      note: >-
+        TTChallenge.lean imports only Mathlib. TTSolution.lean imports
+        the proved theorem without importing TTChallenge. The intermediate
+        representation theorem TT.inducedByBorel is proved in the same
+        module but is not a separate Comparator target.
