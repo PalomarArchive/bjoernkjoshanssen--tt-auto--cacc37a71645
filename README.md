@@ -4,6 +4,20 @@ This repository contains the original truth-table-degree development and the
 cone-rigidity proof built on the OpenAI Turing-degree rigidity library. The
 Palomar submission at the repository root concerns **Turing cone rigidity**.
 
+## Truth-table rigidity
+
+[TT.rigidity](RequestProject/TT/Rigidity.lean) proves that every order
+automorphism of the truth-table degrees is the identity. The proof constructs
+a Borel representative for an arbitrary automorphism, then applies the
+existing Borel rigidity theorem. It needs no fixed-cone hypothesis.
+See the [proof guide](TT_RIGIDITY.md) for the column coding argument and
+the role of Baire category.
+
+```sh
+lake build RequestProject.TT.Rigidity
+lake env lean scripts/CheckTTRigidity.lean
+```
+
 ## The compared result
 
 ```lean
