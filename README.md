@@ -1,13 +1,28 @@
-# Pairwise rigidity of principal Turing cones
+# Rigidity of the truth-table degrees and of Turing cones
 
-The current Palomar package at the repository root concerns **pairwise rigidity
-of principal upper cones of ordinary Turing degrees**. It is a substantive
-strengthening proposed as the next version of **PALOMAR-2026-11-09-000019**,
-not as a separate registration. Version 1 and its archived source remain
-unchanged. The repository also retains the earlier cone-versus-whole theorem
-and historical truth-table work.
+This Lean project proves two rigidity results. The root Palomar package
+covers the Turing cone theorems. The truth-table proof has its own build
+target and axiom audit.
 
-## The compared results
+## Truth-table rigidity
+
+[TT.rigidity](RequestProject/TT/Rigidity.lean) proves that every order
+automorphism of the truth-table degrees is the identity. The proof constructs
+a Borel representative for an arbitrary automorphism, then applies the
+existing Borel rigidity theorem. It needs no fixed-cone hypothesis.
+See the [proof guide](TT_RIGIDITY.md) for the column coding argument and
+the role of Baire category.
+
+```sh
+lake build RequestProject.TT.Rigidity
+lake env lean scripts/CheckTTRigidity.lean
+```
+
+## Pairwise rigidity of principal Turing cones
+
+Palomar registered [version 2 of PALOMAR-2026-11-09-000019](https://palomar-registry.org/entry?id=PALOMAR-2026-11-09-000019&version=2)
+on November 11, 2026. The [registered source](https://github.com/bjoernkjoshanssen/tt-auto/tree/99621af8867a5d272b16eb1454a15f59fb43e9ea)
+compares both of the following theorems.
 
 ```lean
 import RequestProject.TuringTwoConeMain
@@ -40,10 +55,9 @@ The [submission account](PALOMAR.md) describes the mathematical meaning,
 proof architecture, provenance, and limitations. The [development account](TWO_CONE_RIGIDITY.md)
 describes the two-cone proof in more detail.
 
-## Build and verify
+### Build and verify the Turing cone package
 
-Lean and every Git dependency remain pinned. Default build targets are
-Challenge and Solution:
+Lean and every Git dependency are pinned. To verify the two statements, run
 
 ```sh
 lake exe cache get
@@ -67,51 +81,13 @@ including exact unconditional types with `autoImplicit false`. Only `propext`,
 `Classical.choice`, and `Quot.sound` are permitted in the proved results.
 Challenge's deliberate proof holes never enter Solution's environment.
 
-## Submit the strengthened version of the existing Palomar entry
+### Version history
 
-Review the current rules at <https://palomar-registry.org/how-to-submit>.
-After the checks pass for a pushed commit, copy its full immutable identifier:
-
-```sh
-git rev-parse HEAD
-```
-
-At <https://submit.palomar-registry.org/>, select `bjoernkjoshanssen/tt-auto`
-and that **full 40-character SHA**. The normal root layout uses default paths:
-`comparator.json` and `formalization.yaml`, with no project subdirectory.
-Use **PALOMAR-2026-11-09-000019** as the existing registration identifier, or
-accept Palomar's automatic match for this repository and Comparator path.
-Both compared theorems belong to the proposed next version of that record.
-Do not change the Comparator path to obtain a different registration identity.
-
-This is an ordinary source-version submission with stronger mathematical
-content, not an administrative metadata correction of version 1. Earlier
-wording describing this package as a separate new entry was mistaken for
-this submission identity and has been corrected.
-
-The maintainer must complete authorization, verification, review, and the
-explicit registration decision. Updating these files does not modify an
-already submitted immutable snapshot or register a version automatically.
-Submit the corrected full SHA for a fresh review. Keep the private status-page
-link Palomar provides; do not commit it to this public repository.
-
-## Earlier registered statement and version history
-
-**PALOMAR-2026-11-09-000019 v1** states that no proper principal upper cone is
-order-isomorphic to the whole Turing-degree structure. Its root Challenge,
-metadata, and proof remain accessible at the previous package snapshot:
-
-<https://github.com/bjoernkjoshanssen/tt-auto/tree/0d8119a280fa466a6b4ed35f0940a8a526c751d9>.
-
-The proposed next version strengthens that statement to pairwise
-non-isomorphism of cones with unequal bases and pointwise identity of every
-cone isomorphism. The old theorem follows by taking the source cone above
-the computable degree. It remains valid and is not being corrected or retracted.
-
-Palomar reviews a fixed commit, not the moving `main` branch. A new registered
-version does not rewrite version 1 or its archived source; cite the version
-number when referring to the earlier result. The old proved theorem is also
-retained in the current source tree as
+[Version 1](https://palomar-registry.org/entry?id=PALOMAR-2026-11-09-000019&version=1)
+rules out an order isomorphism between the whole Turing-degree structure
+and any proper principal upper cone. Its [original source](https://github.com/bjoernkjoshanssen/tt-auto/tree/0d8119a280fa466a6b4ed35f0940a8a526c751d9)
+is preserved. Version 2 implies this result by taking the source cone above
+the computable degree. The earlier theorem remains available as
 `OAI.TuringRigidity.ConeMain.no_nontrivial_cone_iso`.
 
 ## Attribution and scope
@@ -122,13 +98,12 @@ DegreeRigidity formalization and methods from Theodore A. Slaman and W. Hugh
 Woodin's *Definability in Degree Structures* (2005 manuscript). Exact inherited
 provenance and module/codec-port repairs are documented in
 [OAI/PORTING.md](OAI/PORTING.md), [formalization.yaml](formalization.yaml), and
-[NOTICE](NOTICE). This packaging changes no mathematical proof or toolchain.
+[NOTICE](NOTICE). The truth-table development is described in [TT_RIGIDITY.md](TT_RIGIDITY.md).
 
-The proof is in classical Lean foundations; a separate formal derivation in
+The proofs use classical Lean foundations. A separate formal derivation in
 ZFC or ZF has not been extracted. Independent human review and historical
 priority remain distinct questions from successful kernel verification.
-No source-author endorsement or registration of the proposed next version is
-asserted. The code is Apache-2.0; see [LICENSE](LICENSE). External sources and
+The code is licensed under [Apache-2.0](LICENSE). External sources and
 dependencies retain their own licenses. Credits do not imply endorsement.
 
 ### Inherited Aristotle credit
