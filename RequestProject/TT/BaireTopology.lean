@@ -184,8 +184,9 @@ theorem zaddO_cancel_znegO (x c : Oracle) : zaddO (zaddO x (znegO c)) c = x := b
   have : ∀ a b : Z2, (a + -b) + b = a := fun a b => by abel
   exact this x c
 
-theorem continuous_zaddO_const_right (c : Oracle) : Continuous fun x => zaddO x c :=
-  continuous_zaddO.comp (continuous_id.prodMk continuous_const)
+theorem continuous_zaddO_const_right (c : Oracle) : Continuous fun x => zaddO x c := by
+  simpa only [Function.comp_def, id_eq] using
+    continuous_zaddO.comp (continuous_id.prodMk (continuous_const (y := c)))
 
 /-- Translation `x ↦ x + c` is a homeomorphism of Cantor space. -/
 def translHomeo (c : Oracle) : Oracle ≃ₜ Oracle where

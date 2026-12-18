@@ -57,8 +57,9 @@ theorem lemma_4_1 {F : Oracle → Oracle} {D : Set Oracle} (hDG : IsGδ D) (hDd 
         IsTTFunctional Φh ∧ ∀ᶠ p in residual (Oracle × Oracle),
           p.1 ∈ Ncyl α → p.2 ∈ Ncyl β → Relations F Φp Φm Φh p.1 p.2 ∧ p.1 ∈ D := by
   have hDres : D ∈ residual Oracle := mem_residual.mpr ⟨D, subset_rfl, hDG, hDd⟩
-  have cdbl : Continuous fun H : Oracle => zaddO H H :=
-    continuous_zaddO.comp (continuous_id.prodMk continuous_id)
+  have cdbl : Continuous fun H : Oracle => zaddO H H := by
+    simpa only [Function.comp_def, id_eq] using
+      continuous_zaddO.comp (continuous_id.prodMk continuous_id)
   let fA : Oracle × Oracle → Oracle := fun p => zaddO p.1 p.2
   let fN : Oracle × Oracle → Oracle := fun p => znegO p.2
   let fD : Oracle × Oracle → Oracle := fun p => zaddO p.1 (zaddO p.2 p.2)
